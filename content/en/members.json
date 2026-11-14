@@ -1,7 +1,7 @@
 {
   "$comment": "English overlay of content/members.json. Names and photos are inherited; only roles, section names and captions change.",
   "title": "Members",
-  "kicker": "Sixteen musicians, five sections",
+  "kicker": "Seventeen musicians, five sections",
   "groupPhoto": {
     "alt": "The full orchestra, dressed in white with hats, standing in a tree-lined plaza",
     "caption": "The full orchestra"
@@ -12,12 +12,13 @@
   "sections": [
     {
       "name": "Woodwinds",
-      "count": "4 musicians",
+      "count": "5 musicians",
       "groupPhoto": { "alt": "Woodwinds section" },
       "members": [
         { "role": "Alto saxophone and clarinet" },
         { "role": "Alto saxophone and clarinet" },
-        { "role": "Alto saxophone and clarinet" }
+        { "role": "Alto saxophone and clarinet" },
+        { "role": "Tenor saxophone" }
       ]
     },
     {

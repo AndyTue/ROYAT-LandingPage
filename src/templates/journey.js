@@ -271,6 +271,34 @@ const slug = (name) =>
  */
 const sectionSlug = (section) => section.slug ?? slug(section.name);
 
+/**
+ * El prototipo trae tres marcos por sección. Si una sección tiene más integrantes, se agregan
+ * marcos al final con el mismo paso y se ensancha el panel, sin tocar `layout-data.js` (generado).
+ * @param {Panel} panel @param {any} section @returns {Panel}
+ */
+export function fitBand(panel, section) {
+  const figs = panel.items.filter((p) => p.cls.split(' ')[0] === 'fig');
+  const extra = section.members.length - (figs.length - 1);
+  if (extra <= 0 || figs.length < 3) return panel;
+  const [a, b] = figs.slice(-2);
+  const step = b.x - a.x;
+  const added = [];
+  // Alterna altura y parallax como los marcos anteriores.
+  for (let i = 0; i < extra; i++)
+    added.push({ ...figs[figs.length - 2 + (i % 2)], x: b.x + step * (i + 1) });
+  // Continúa la cenefa de bordado de los bordes hasta el nuevo ancho.
+  const deco = panel.items.filter((p) => p.cls.includes('xd'));
+  const moreDeco = [];
+  if (deco.length >= 2) {
+    const [d1, d2] = deco.slice(-2);
+    const gap = d2.x - d1.x;
+    const end = panel.w + step * extra - 150;
+    for (let x = d2.x + gap, k = 0; x < end; x += gap, k++)
+      moreDeco.push({ ...(k % 2 === 0 ? d1 : d2), x });
+  }
+  return { ...panel, w: panel.w + step * extra, items: [...panel.items, ...moreDeco, ...added] };
+}
+
 /** @param {RenderContext} ctx @param {Panel} panel @param {any} section */
 function band(ctx, panel, section) {
   let m = -1;
@@ -437,12 +465,13 @@ export function journey(ctx) {
     const label = o.labelledby ? ` aria-labelledby="${o.labelledby}"` : ` aria-label="${p.label}"`;
     return html`<${raw(tag)} class="j-panel"${raw(id)}${raw(o.deskOnly ? ' data-desk-only' : '')} data-tone="${p.tone}" data-at="0 0 ${p.w}"${raw(label)}>${body}</${raw(tag)}>`;
   };
-  const bands = sections.slice(0, 4).map((s, i) =>
-    wrap(panel(4 + i), band(ctx, panel(4 + i), s), {
+  const bands = sections.slice(0, 4).map((s, i) => {
+    const p = fitBand(panel(4 + i), s);
+    return wrap(p, band(ctx, p, s), {
       id: `seccion-${sectionSlug(s)}`,
       labelledby: `seccion-${sectionSlug(s)}-titulo`,
-    }),
-  );
+    });
+  });
   const vocals = sections[4];
   return html`<div class="journey" data-journey>
     <div class="journey__stick" data-journey-stick>

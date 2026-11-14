@@ -1,7 +1,7 @@
 {
-  "$comment": "16 músicos: director + 5 secciones. 'n' es el número que se muestra.",
+  "$comment": "17 músicos: director + 5 secciones. 'n' es el número que se muestra.",
   "title": "Integrantes",
-  "kicker": "Dieciséis músicos, cinco secciones",
+  "kicker": "Diecisiete músicos, cinco secciones",
   "groupPhoto": {
     "src": "assets-src/photos/g3.webp",
     "alt": "La orquesta completa, vestida de blanco con sombrero, de pie en una plaza arbolada",
@@ -18,7 +18,7 @@
       "name": "Maderas",
       "slug": "maderas",
       "numeral": "I.",
-      "count": "4 músicos",
+      "count": "5 músicos",
       "groupPhoto": {
         "src": "assets-src/members/s-saxofones-y-clarinetes.webp",
         "alt": "Sección de Maderas"
@@ -41,6 +41,12 @@
           "name": "Jesús Emilio Chicmul Cordero",
           "role": "Saxofón alto y clarinete",
           "photo": "assets-src/members/p-jesus-emilio-chicmul-cordero.webp"
+        },
+        {
+          "n": 5,
+          "name": "Aldair Flores Solís",
+          "role": "Saxofón tenor",
+          "photo": "assets-src/members/p-aldair-flores-solis.webp"
         }
       ]
     },
@@ -55,19 +61,19 @@
       },
       "members": [
         {
-          "n": 5,
+          "n": 6,
           "name": "Cristián Polanco Pérez",
           "role": "Trompeta",
           "photo": "assets-src/members/p-cristian-polanco-perez.webp"
         },
         {
-          "n": 6,
+          "n": 7,
           "name": "William Canul Tuz",
           "role": "Trompeta",
           "photo": "assets-src/members/p-william-canul-tuz.webp"
         },
         {
-          "n": 7,
+          "n": 8,
           "name": "Sauli Cano Peniche",
           "role": "Trombón",
           "photo": "assets-src/members/p-sauli-cano-peniche.webp"
@@ -85,19 +91,19 @@
       },
       "members": [
         {
-          "n": 8,
+          "n": 9,
           "name": "Anuar Pisté Ávila",
           "role": "Percusiones",
           "photo": "assets-src/members/p-anuar-piste-avila.webp"
         },
         {
-          "n": 9,
+          "n": 10,
           "name": "Daniel Sosa Ceballos",
           "role": "Percusiones",
           "photo": "assets-src/members/p-daniel-sosa-ceballos.webp"
         },
         {
-          "n": 10,
+          "n": 11,
           "name": "Miguel Aguilar Escamilla",
           "role": "Percusiones",
           "photo": "assets-src/members/p-miguel-aguilar-escamilla.webp"
@@ -115,19 +121,19 @@
       },
       "members": [
         {
-          "n": 11,
+          "n": 12,
           "name": "Marisol Nahuat Tamay",
           "role": "Teclado",
           "photo": "assets-src/members/p-marisol-nahuat-tamay.webp"
         },
         {
-          "n": 12,
+          "n": 13,
           "name": "Neftaly Nahuat Tamay",
           "role": "Bajo",
           "photo": "assets-src/members/p-neftaly-nahuat-tamay.webp"
         },
         {
-          "n": 13,
+          "n": 14,
           "name": "Jorge Herrera Flores",
           "role": "Guitarra",
           "photo": "assets-src/members/p-jorge-herrera-flores.webp"
@@ -145,19 +151,19 @@
       },
       "members": [
         {
-          "n": 14,
+          "n": 15,
           "name": "Erik Ojeda Novelo",
           "role": "Vocalista",
           "photo": "assets-src/members/p-erik-ojeda-novelo.webp"
         },
         {
-          "n": 15,
+          "n": 16,
           "name": "Gabriel Herrera Flores",
           "role": "Vocalista",
           "photo": "assets-src/members/p-gabriel-herrera-flores.webp"
         },
         {
-          "n": 16,
+          "n": 17,
           "name": "Josué Rivero Cocom",
           "role": "Vocalista",
           "photo": "assets-src/members/p-josue-rivero-cocom.webp"
