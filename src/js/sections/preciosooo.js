@@ -2,7 +2,7 @@
 // ¡Preciosooo! móvil vertical (MOV-3b): port de `layout()` y `render()` de
 // reference/prototype/preciosooo-vertical.html, con sus mismas fórmulas. Las longitudes del
 // prototipo (390×844) se multiplican por `f = mobileUnit(ancho, alto)` (core/layout.js).
-import { mobileUnit } from '../core/layout.js';
+import { mobileUnit, TABLET_MIN } from '../core/layout.js';
 import { clamp, lerp } from '../core/motion.js';
 import { find, findAll } from '../lib/dom.js';
 import { createRng } from '../lib/random.js';
@@ -176,9 +176,18 @@ export function createPreciosooo({ root, data, reduced }) {
     section.start = section.end = Number.MAX_SAFE_INTEGER;
     if (!active) return false;
 
-    // En tableta la tira crece como el resto de la columna móvil y se centra (preciosooo.css).
-    const f = mobileUnit(root.clientWidth, window.innerHeight);
+    // `f` mide texto y piezas (en tableta vertical crece con el alto, para que la escena quepa);
+    // `fx` reparte las posiciones a lo ancho: en tableta vertical la tira llena la pantalla
+    // (preciosooo.css); en los demás casos es igual a `f`.
+    const W = root.clientWidth;
+    const f = mobileUnit(W, window.innerHeight);
+    const tablet = window.innerHeight >= window.innerWidth && window.innerWidth >= TABLET_MIN;
+    const fx = tablet ? W / 390 : f;
+    /** Izquierda de una pieza del prototipo: las de la mitad derecha conservan su margen derecho. */
+    const leftOf = (/** @type {number} */ x, /** @type {number} */ w) =>
+      x < 195 ? x * fx : (tablet ? W : 390 * f) - (390 - x - w / f) * fx - w;
     root.style.setProperty('--f', `${f}px`);
+    root.style.setProperty('--fx', `${fx}px`);
     stage.classList.add('prec--tn');
 
     // Se miden las piezas sin transformaciones.
@@ -201,11 +210,14 @@ export function createPreciosooo({ root, data, reduced }) {
     voc.style.height = `${H}px`;
     // Las tarjetas alternan en las bandas laterales de la columna: nunca tapan una letra.
     cardEls.forEach((e, i) => {
-      e.style.left = `${(i % 2 ? CARD.right : CARD.left) * f}px`;
+      e.style.left = `${leftOf(i % 2 ? CARD.right : CARD.left, 112 * f)}px`;
       e.style.top = `${Math.round(wt + (CARD.top + i * CARD.step) * f)}px`;
     });
     // La foto del trío sube hasta su sitio sin salirse de pantallas bajas.
-    const trioY = Math.min(TRIO.top * f, H - (TRIO.height + 30) * f);
+    // En tableta vertical sobra ancho a la derecha del título: la foto del trío va 30 % más grande.
+    const trioK = tablet ? 1.3 : 1;
+    root.style.setProperty('--trio-k', String(trioK));
+    const trioY = Math.min(TRIO.top * f, H - (TRIO.height * trioK + 30) * f);
     trioEl.style.setProperty('--trio-y', `${trioY}px`);
     voc.style.setProperty('--cap-y', `${612 * f + (trioY - TRIO.top * f)}px`);
 
@@ -256,7 +268,7 @@ export function createPreciosooo({ root, data, reduced }) {
           : spec.bottom !== undefined
             ? H - spec.bottom * f
             : /** @type {number} */ (spec.y) * f;
-      o.canvas.style.left = `${spec.x * f}px`;
+      o.canvas.style.left = `${leftOf(spec.x, o.w)}px`;
       o.canvas.style.top = `${Math.round(top)}px`;
       o.y = (spec.panel === 'voc' ? vocY : 0) + Math.round(top);
     }

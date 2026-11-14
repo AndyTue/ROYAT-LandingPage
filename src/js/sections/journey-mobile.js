@@ -2,7 +2,7 @@
 // Recorrido móvil del prototipo (ADR-010): port de `layout()`, `render2()` y `heroRender()` de
 // reference/prototype/source/Recorrido-movil.dc.html. Todo se mide en px del prototipo (390 de
 // ancho) y se escala con UM = ancho / 390.
-import { mobileUnit } from "../core/layout.js";
+import { mobileUnit, mobileWidthUnit } from "../core/layout.js";
 import { clamp } from "../core/motion.js";
 import { findAll } from "../lib/dom.js";
 import { createRng } from "../lib/random.js";
@@ -250,24 +250,24 @@ export function createMobileJourney({
    * recalcularlas sin rehacer los bordados cuando iOS oculta o muestra la barra del navegador.
    */
   function heroTargets() {
-    A.logoY = Math.round(A.fw + (H - 2 * A.fw - A.lh) / 2);
+    A.logoY = Math.round(A.fv + (H - 2 * A.fv - A.lh) / 2);
     const crewImg = crew.querySelector("img");
     const AR = crewImg
       ? Number(crewImg.getAttribute("height")) /
         Number(crewImg.getAttribute("width"))
       : 1286 / 2000;
-    const crewH = heroWidth() * AR;
-    A.crewEnd = Math.round(H - A.fw + 22 * UM - crewH);
+    const crewH = W * AR;
+    A.crewEnd = Math.round(H - A.fv + 22 * UM - crewH);
     A.lyEnd = Math.max(
-      Math.round(A.fw * 0.38 + 12 * UM),
-      Math.round((A.fw * 0.38 + A.crewEnd - A.lh * A.lsEnd) / 2),
+      Math.round(A.fv * 0.38 + 12 * UM),
+      Math.round((A.fv * 0.38 + A.crewEnd - A.lh * A.lsEnd) / 2),
     );
   }
 
   /**
-   * Ancho del Hero: el de la pantalla en teléfono. En tableta vertical las flores, que se
-   * escalan con este ancho, taparían el logo (la pantalla es más ancha en proporción al alto):
-   * se limita a 0.58 del alto y el bordado queda centrado.
+   * Medida del logo en el Hero: el ancho de la pantalla en teléfono; en tableta vertical (más
+   * ancha en proporción al alto) se limita a 0.58 del alto para que quepa entre las flores.
+   * Las flores y la foto del grupo sí van a todo el ancho (`buildHero`).
    */
   const heroWidth = () => Math.min(W, H * 0.58);
 
@@ -277,7 +277,9 @@ export function createMobileJourney({
     root.style.setProperty("--s", `${S}px`);
     const rose = parsePattern(patterns.left, patterns.pal);
     const logo = parsePattern(patterns.logo, patterns.pal);
-    const roseCell = HW / rose.h;
+    // Las flores llenan el ancho; si quedan más gruesas que en la medida del logo, lo que sobra
+    // se esconde hacia afuera de la pantalla (`fv` es lo que se ve) y el logo queda libre.
+    const roseCell = W / rose.h;
     const logoCell = (HW * 0.92) / logo.w;
     /**
      * @param {HTMLCanvasElement} c @param {string[]} rows @param {number} cell
@@ -306,6 +308,7 @@ export function createMobileJourney({
     const lh = logo.h * logoCell;
     const fw = rose.w * roseCell;
     const fh = rose.h * roseCell;
+    const fv = Math.min(fw, rose.w * (HW / rose.h));
     A = {
       W,
       H,
@@ -315,10 +318,11 @@ export function createMobileJourney({
       logoY: 0,
       fw,
       fh,
+      fv,
       lsEnd: 0.9,
     };
     heroTargets();
-    crew.style.width = `${HW}px`;
+    crew.style.width = `${W}px`;
     A.heroH = hero.offsetHeight;
     A.heroY = docY(hero);
   }
@@ -339,12 +343,20 @@ export function createMobileJourney({
   }
 
   function measure(/** @type {number} */ vw, /** @type {number} */ vh) {
+    // Una pestaña oculta o en segundo plano puede medir 0 × 0: la unidad saldría 0 y el hilo de
+    // la línea de tiempo pediría infinitos renglones (RangeError). Se mide cuando haya pantalla.
+    if (!vw || !vh) return;
     W = vw;
     H = vh;
     // En pantallas anchas sin escena de escritorio (tableta vertical, zoom) la columna crece
     // con tope por alto y se centra (journey-mobile.css).
     UM = mobileUnit(W, H);
+    const UW = mobileWidthUnit(W);
     root.style.setProperty("--um", `${UM}px`);
+    // Tableta vertical: la composición se reparte a lo ancho (`--uw`) y los títulos grandes
+    // crecen con el ancho sin pasar de 1.3 × el alto (`--ut`) para que quepan armados.
+    root.style.setProperty("--uw", `${UW}px`);
+    root.style.setProperty("--ut", `${Math.min(UW, UM * 1.3)}px`);
     applyTable();
     fitSecondaryPhotos();
     buildHero();
@@ -366,19 +378,25 @@ export function createMobileJourney({
       e,
       y: docY(e),
     }));
-    frs = findLive(track, ".j-frame, .j-vframe", HTMLElement).map((e, i) => {
-      e.style.clipPath = "none";
-      return {
-        e,
-        img: e.querySelector("picture"),
-        y: docY(e),
-        h: e.offsetHeight,
-        dir: i % 2,
-        nc: !e.closest(".j-event"),
-        gr: e.classList.contains("j-frame--gr"),
-        lit: false,
-      };
-    });
+    // Como el prototipo (`.fr` / `.nocrop` de movil.html): las fotos chicas de cada hito no se
+    // descubren ni se mueven (solo flota su tarjeta); los retratos (director, secciones,
+    // integrantes) se descubren pero la foto queda quieta y entera; las fotos de los hitos y las
+    // dos fotos grupales (Historia, Integrantes) además se mueven y acercan dentro del marco.
+    frs = findLive(track, ".j-frame, .j-vframe", HTMLElement)
+      .filter((e) => !e.closest(".j-pf--sm"))
+      .map((e, i) => {
+        e.style.clipPath = "none";
+        return {
+          e,
+          img: e.querySelector("picture"),
+          y: docY(e),
+          h: e.offsetHeight,
+          dir: i % 2,
+          nc: !e.closest(".j-event, [id='historia'], [id='integrantes']"),
+          gr: e.classList.contains("j-frame--gr"),
+          lit: false,
+        };
+      });
     px = findLive(track, "[data-m-py], [data-m-spin]", HTMLElement).map((e) => {
       e.style.transform = "";
       return {
@@ -436,8 +454,8 @@ export function createMobileJourney({
     const X = (W - A.fh) / 2;
     roseR.style.transformOrigin = "0 0";
     roseL.style.transformOrigin = "0 0";
-    roseR.style.transform = `translate(${X}px,${A.fw - rise * A.fw * 0.62}px) rotate(-90deg)`;
-    roseL.style.transform = `translate(${X}px,${H}px) rotate(-90deg)`;
+    roseR.style.transform = `translate(${X}px,${A.fv - rise * A.fw * 0.62}px) rotate(-90deg)`;
+    roseL.style.transform = `translate(${X}px,${H + A.fw - A.fv}px) rotate(-90deg)`;
     crew.style.transform = `translate(-50%,${lerp(H + 30 * UM, A.crewEnd, rise)}px) scale(${lerp(1.08, 1, rise)})`;
     crew.style.opacity = String(clamp(rise * 4));
     cue.style.opacity = String(seg(t, 4300, 4900) * (1 - clamp(p / 0.06)));
@@ -495,8 +513,10 @@ export function createMobileJourney({
           f.e.classList.toggle("lit", lit);
         }
       }
+      // La foto va 14 % más grande que su marco (el prototipo la pone a 114 % de alto con
+      // `object-fit: cover`): ese sobrante es lo que recorre el paralaje sin dejar ver el fondo.
       if (f.img && !reduced && !f.nc)
-        f.img.style.transform = `translate3d(0,${((top + f.h / 2 - H / 2) * -0.05).toFixed(1)}px,0) scale(${(1 + (1 - e) * 0.2).toFixed(3)})`;
+        f.img.style.transform = `translate3d(0,${((top + f.h / 2 - H / 2) * -0.05).toFixed(1)}px,0) scale(${(1.14 * (1 + (1 - e) * 0.2)).toFixed(3)})`;
     }
     for (const p of px) {
       const d = p.y + p.h / 2 - y - H / 2;

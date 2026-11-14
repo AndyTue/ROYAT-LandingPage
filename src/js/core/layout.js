@@ -17,13 +17,37 @@ export const COMPACT_QUERY = '(max-width: 47.99em), (orientation: portrait)';
 export const DESKTOP_QUERY = '(min-width: 48em) and (orientation: landscape)';
 
 /**
- * Unidad del diseño móvil (1 = 1px a 390 de ancho). En teléfonos crece con el ancho; en una
- * tableta vertical la columna de 390 se agranda hasta que su alto equivale a 700 px del
- * prototipo (nunca menos que el tope anterior de 1.5): así texto, fotos, mapa y gato guardan
- * la proporción del teléfono y la columna se centra. Igual que `--um` en `tokens.css`.
+ * Unidad del escritorio (1 = 1px a 1536×800): escala con el alto y, si la pantalla es angosta,
+ * con el ancho. Casi todo el escritorio se acomoda en 1100 de ancho; Contacto coloca carta y
+ * logo lado a lado en los 1536 del prototipo y pide `stageW = 1536` para que en pantallas menos
+ * panorámicas (tabletas acostadas, 16:10) la carta no se salga. Igual que `--u` en `tokens.css`
+ * y en `.contact`.
+ * @param {number} vw @param {number} vh @param {number} [stageW]
+ */
+export const desktopUnit = (vw, vh, stageW = 1100) => Math.min(vh / 800, vw / (stageW || 1100));
+
+/** Ancho desde el que una pantalla vertical es tableta (37.5em, como en el CSS). */
+export const TABLET_MIN = 600;
+
+/**
+ * Unidad del diseño móvil (1 = 1px a 390 × 844). En teléfono crece con el ancho. En tableta
+ * vertical crece con el alto (tope 800): si creciera con el ancho, un iPad mostraría un teléfono
+ * ampliado ×2 en el que los títulos y las escenas fijas no caben en la pantalla. Ahí el ancho
+ * de la composición lo da `mobileWidthUnit` y la columna llena la pantalla. En horizontal
+ * angosto (teléfono acostado) se topa por alto. Igual que `--um` en `tokens.css`.
  * @param {number} vw @param {number} vh
  */
-export const mobileUnit = (vw, vh) => Math.min(vw / 390, Math.max(vh / 700, 1.5));
+export const mobileUnit = (vw, vh) => {
+  if (vh < vw) return Math.min(vw / 390, Math.max(vh / 700, 1.5));
+  return vw >= TABLET_MIN ? Math.min(vw / 390, vh / 800) : vw / 390;
+};
+
+/**
+ * Unidad de la composición a lo ancho (1 = 1px a 390 de ancho): márgenes, anchos de fotos y
+ * desplazamientos horizontales. En teléfono es igual a `mobileUnit`. `--uw` en el CSS.
+ * @param {number} vw
+ */
+export const mobileWidthUnit = (vw) => vw / 390;
 
 /**
  * @param {{

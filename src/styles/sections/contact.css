@@ -505,9 +505,17 @@
    * La sección y el pie miden juntos una pantalla (el pie del prototipo va dentro de ella). */
   @media (min-width: 48em) and (orientation: landscape) {
     .js .contact {
+      /* Logo y carta van lado a lado en los 1536 de ancho del prototipo; con la unidad general
+         (que cabe en 1100) la carta se salía en tabletas acostadas y pantallas 16:10. Aquí la
+         unidad cabe en 1536 (`desktopUnit(vw, vh, 1536)` en core/layout.js) y la composición
+         se centra en el alto que sobra. El alto de la sección sigue la unidad general. */
+      --u-page: min(calc(100dvh / 800), calc(100vw / 1100));
+      --u: min(calc(100dvh / 800), calc(100vw / 1536));
+      --oy: max(0px, calc((100dvh - 86 * var(--u-page) - 714 * var(--u)) / 2));
+
       position: relative;
       display: block;
-      block-size: calc(100dvh - 86 * var(--u));
+      block-size: calc(100dvh - 86 * var(--u-page));
       min-block-size: 0;
       padding: 0;
       overflow: clip;
@@ -546,15 +554,15 @@
     }
 
     .js .contact__orn--a {
-      inset-block-start: calc(150 * var(--u));
+      inset-block-start: calc(150 * var(--u) + var(--oy));
     }
 
     .js .contact__orn--b {
-      inset-block-start: calc(360 * var(--u));
+      inset-block-start: calc(360 * var(--u) + var(--oy));
     }
 
     .js .contact__orn--c {
-      inset-block-start: calc(560 * var(--u));
+      inset-block-start: calc(560 * var(--u) + var(--oy));
       inset-inline-start: calc(1470 * var(--u));
     }
 
@@ -566,7 +574,7 @@
 
     .js .contact__brand {
       position: absolute;
-      inset-block-start: calc(104 * var(--u));
+      inset-block-start: calc(104 * var(--u) + var(--oy));
       inset-inline-start: calc(96 * var(--u));
       display: block;
       inline-size: calc(600 * var(--u));
@@ -584,7 +592,7 @@
 
     .js .contact__social-title {
       margin: calc(34 * var(--u)) 0 calc(14 * var(--u));
-      font-size: calc(11 * var(--u));
+      font-size: max(calc(11 * var(--u)), 9px);
       font-weight: 500;
       letter-spacing: 0.16em;
       color: #6b675f;
@@ -605,8 +613,9 @@
       gap: calc(8 * var(--u));
       align-items: center;
       min-inline-size: 0;
-      font-size: calc(10 * var(--u));
+      font-size: max(calc(10 * var(--u)), 8.5px);
       font-weight: 600;
+      white-space: nowrap;
       letter-spacing: 0.12em;
       color: #5b5750;
     }
@@ -625,7 +634,7 @@
 
     .js .letter {
       position: absolute;
-      inset-block-start: calc(94 * var(--u));
+      inset-block-start: calc(94 * var(--u) + var(--oy));
       inset-inline: calc(744 * var(--u)) calc(96 * var(--u));
       block-size: calc(608 * var(--u));
       padding: calc(46 * var(--u)) calc(54 * var(--u)) 0;
@@ -666,7 +675,7 @@
 
     .js .letter__eyebrow {
       margin: 0 0 calc(10 * var(--u));
-      font-size: calc(11 * var(--u));
+      font-size: max(calc(11 * var(--u)), 9px);
       font-weight: 500;
       letter-spacing: 0.16em;
       color: #c9cfe6;
@@ -813,7 +822,7 @@
       gap: calc(10 * var(--u));
       block-size: calc(48 * var(--u));
       padding: 0 calc(26 * var(--u));
-      font-size: calc(12 * var(--u));
+      font-size: max(calc(12 * var(--u)), 9px);
       font-weight: 600;
       letter-spacing: 0.14em;
       color: #1c2c55;
@@ -828,7 +837,7 @@
 
     .js .letter__note {
       margin: 0;
-      font-size: calc(11.5 * var(--u));
+      font-size: max(calc(11.5 * var(--u)), 8px);
       line-height: 1.5;
       color: #c9cfe6;
     }

@@ -304,13 +304,13 @@
     position: absolute;
     inset: var(--trio-y, calc(452 * var(--f))) auto auto calc(176 * var(--f));
     z-index: 4;
-    inline-size: calc(184 * var(--f));
+    inline-size: calc(184 * var(--f) * var(--trio-k, 1));
     will-change: transform;
   }
 
   .prec .vframe {
     position: relative;
-    block-size: calc(276 * var(--f));
+    block-size: calc(276 * var(--f) * var(--trio-k, 1));
     overflow: hidden;
     background: #2a3a66;
     box-shadow: 0 calc(26 * var(--f)) calc(40 * var(--f)) calc(-22 * var(--f)) rgb(0 0 0 / 75%);
@@ -466,5 +466,44 @@
      (la especificidad le gana a `.j-panel[id^='seccion-']:has(.j-vtw)` del recorrido móvil) */
   .journey--m .j-panel[data-desk-only][data-tone][data-at]:not(#_) {
     display: none;
+  }
+
+  /* Tableta vertical: la tira llena el ancho. Texto y piezas siguen --f (crece con el alto, para
+     que la escena quepa); márgenes y posiciones horizontales siguen --fx (1px a 390 de ancho). */
+  @media (orientation: portrait) and (min-width: 37.5em) {
+    .prec__track {
+      inset-inline-start: 0;
+      inline-size: 100%;
+    }
+
+    .prec .rn {
+      inset-inline-start: calc(52 * var(--fx, var(--f)));
+    }
+
+    .prec .vt {
+      inset-inline-start: calc(50 * var(--fx, var(--f)));
+    }
+
+    .prec .vcap {
+      inset-inline-start: calc(24 * var(--fx, var(--f)));
+    }
+
+    /* La foto del trío (más grande, `--trio-k`) conserva su margen derecho del prototipo
+       (390 − 176 − 184 = 30). */
+    .prec .vfig {
+      inset-inline-start: calc(100% - 30 * var(--fx, var(--f)) - 184 * var(--f) * var(--trio-k, 1));
+    }
+
+    .prec .hint {
+      inset-inline-end: calc(28 * var(--fx, var(--f)));
+    }
+
+    .prec__after {
+      padding-inline: calc(24 * var(--fx, var(--f)));
+    }
+
+    .prec .mem {
+      column-gap: calc(14 * var(--fx, var(--f)));
+    }
   }
 }

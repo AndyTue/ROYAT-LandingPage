@@ -5,9 +5,12 @@
        angosta, con el ancho. Las medidas de escritorio son `N * var(--u)`. */
     --u: min(calc(100dvh / 800), calc(100vw / 1100));
 
-    /* Unidad del prototipo móvil: 1px a 390 de ancho; en tabletas, con tope por alto
-       (`mobileUnit` en core/layout.js). */
+    /* Unidades del prototipo móvil (`mobileUnit` y `mobileWidthUnit` en core/layout.js):
+       --um mide texto y espacios; --uw, la composición a lo ancho; --ut, los títulos grandes.
+       En teléfono las tres son 1px a 390 de ancho; en horizontal angosto --um se topa por alto. */
     --um: min(calc(100vw / 390), max(calc(100dvh / 700), 1.5px));
+    --uw: calc(100vw / 390);
+    --ut: var(--um);
 
     /* Color base */
     --color-navy: #1c2c55;
@@ -93,5 +96,19 @@
     --z-player: 48;
     --z-bubble: 49;
     --z-curtain: 50;
+  }
+
+  @media (orientation: portrait) {
+    :root {
+      --um: calc(100vw / 390);
+    }
+  }
+
+  /* Tableta vertical: el texto crece con el alto y la composición con el ancho. */
+  @media (orientation: portrait) and (min-width: 37.5em) {
+    :root {
+      --um: min(calc(100vw / 390), calc(100dvh / 800));
+      --ut: min(var(--uw), calc(var(--um) * 1.3));
+    }
   }
 }

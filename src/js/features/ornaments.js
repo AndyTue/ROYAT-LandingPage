@@ -1,5 +1,5 @@
 // @ts-check
-import { mobileUnit } from '../core/layout.js';
+import { desktopUnit, mobileUnit } from '../core/layout.js';
 import { range } from '../core/motion.js';
 import { findAll } from '../lib/dom.js';
 import { createRng } from '../lib/random.js';
@@ -92,20 +92,19 @@ export function createOrnaments({ root, data, getMetrics, reduced, skip = () => 
     const slots = findAll(root, '[data-ornament]', HTMLElement);
     const { compact, vh, total } = getMetrics();
     const scroll = window.scrollY;
-    // En escritorio la celda escala con la pantalla como el resto del prototipo (6 px a 1536×800).
     const { vw } = getMetrics();
-    const cell = compact ? cellFor(true) : cellFor(false) * Math.min(vh / 800, vw / 1100);
     items = slots.flatMap((slot, index) => {
       if (skip(slot)) return [];
       // Las piezas ocultas (de la otra versión del diseño) no se bordan.
       if (!slot.offsetParent && getComputedStyle(slot).position !== 'fixed') return [];
-      const ornament = mountOrnament(
-        slot,
-        index,
-        data,
-        compact ? cell * mobileUnit(vw, vh) : cell,
-        compact,
-      );
+      // En escritorio la celda escala con la pantalla como el resto del prototipo (6 px a
+      // 1536×800); una sección con `data-stage-w` usa su propia unidad (ver `desktopUnit`).
+      const stage = slot.closest('[data-stage-w]');
+      const stageW = stage instanceof HTMLElement ? Number(stage.dataset.stageW) : undefined;
+      const cell = compact
+        ? cellFor(true) * mobileUnit(vw, vh)
+        : cellFor(false) * desktopUnit(vw, vh, stageW);
+      const ornament = mountOrnament(slot, index, data, cell, compact);
       if (!ornament) return [];
       const top = slot.getBoundingClientRect().top + scroll;
       const startY = top - vh * START;

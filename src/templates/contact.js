@@ -152,6 +152,7 @@ export function contact(ctx) {
   return html`<section
     id="contacto"
     class="contact tone tone--cream"
+    data-stage-w="1536"
     aria-labelledby="contacto-titulo"
   >
     ${raw(hem)}

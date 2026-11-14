@@ -188,6 +188,28 @@ export function createJourney({ root, patterns, data, getMetrics, reduced }) {
       lab.style.background = lab.dataset.color ?? '';
   }
 
+  /**
+   * Al pasar de escritorio a columna (girar la tableta, cambiar el tamaño de la ventana) se
+   * quitan los estilos en línea del recorrido horizontal: el móvil no los pisa todos y una
+   * foto se quedaba corrida por el paralaje, dejando ver el fondo de su marco.
+   */
+  function clearDesktopMotion() {
+    for (const p of px) p.e.style.transform = '';
+    for (const f of frs) f.e.style.clipPath = '';
+    for (const c of chs) c.e.style.transform = '';
+    for (const o of oos) o.e.style.transform = '';
+    for (const v of vfs) {
+      v.e.style.transform = '';
+      if (v.img) v.img.style.transform = '';
+    }
+    for (const e of [vtw, vcap]) if (e instanceof HTMLElement) e.style.transform = '';
+    px = [];
+    frs = [];
+    chs = [];
+    oos = [];
+    vfs = [];
+  }
+
   /** Capas del Hero (rosas y logo) con el corte en óvalo del prototipo. */
   function buildHero() {
     const S = clamp(Math.min(W / 262, H / 128), 3.6, 6.4);
@@ -406,6 +428,14 @@ export function createJourney({ root, patterns, data, getMetrics, reduced }) {
     return grew;
   }
 
+  /**
+   * Inicio del recorrido en el documento. Se mide en la raíz y no en el Hero (`#inicio`): en
+   * escritorio el Hero vive dentro de la escena fija (sticky) y su caja depende del scroll; si se
+   * medía con la página abajo (al cambiar el tamaño, al cargar fuentes o una imagen), el inicio
+   * quedaba miles de px más abajo y la pista volvía al Hero encima de Presencia y las demás.
+   */
+  const docTop = () => root.getBoundingClientRect().top + window.scrollY;
+
   function measure() {
     const { vw, vh, compact } = getMetrics();
     W = vw;
@@ -416,6 +446,7 @@ export function createJourney({ root, patterns, data, getMetrics, reduced }) {
     root.classList.toggle('journey--live', live);
     if (!live) {
       place(false);
+      clearDesktopMotion();
       root.style.height = '';
       root.style.removeProperty('--u');
       track.style.transform = '';
@@ -423,8 +454,7 @@ export function createJourney({ root, patterns, data, getMetrics, reduced }) {
       root.classList.add('journey--m');
       mobile ??= createMobileJourney({ root, track, hero, patterns, tones: TONES, reduced, intro });
       mobile.measure(W, H);
-      const block = getMetrics().blocks.find((b) => b.id === 'inicio');
-      section.start = block?.top ?? 0;
+      section.start = docTop();
       section.end = section.start + root.offsetHeight;
       mobile.render(window.scrollY, window.scrollY);
       return changed;
@@ -438,8 +468,7 @@ export function createJourney({ root, patterns, data, getMetrics, reduced }) {
     place(true);
     buildHero();
     const grew = measureTrack();
-    const block = getMetrics().blocks.find((b) => b.id === 'inicio');
-    section.start = block?.top ?? 0;
+    section.start = docTop();
     section.end = section.start + root.offsetHeight;
     render(window.scrollY);
     // Solo si cambió el alto hay que volver a medir el resto de la página.
@@ -598,6 +627,8 @@ export function createJourney({ root, patterns, data, getMetrics, reduced }) {
      * @param {number} vh
      */
     blockTop(id, vh) {
+      // El Hero está dentro de la escena fija: su inicio es el del recorrido (ver `docTop`).
+      if (id === 'inicio') return docTop();
       if (!live) return null;
       if (id === 'historia')
         return /** @type {number} */ (section.yFor('historia')) - 400 * U + vh * 0.4;

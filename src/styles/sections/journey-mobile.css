@@ -16,6 +16,23 @@
     line-height: normal;
   }
 
+  /* Las unidades exactas las pone `journey-mobile.js` (`--um`, `--uw`, `--ut`); estas son las
+     mismas fórmulas para el primer cuadro (ver tokens.css). */
+  @media (orientation: portrait) {
+    .journey--m {
+      --um: calc(100vw / 390);
+      --uw: calc(100vw / 390);
+      --ut: var(--um);
+    }
+  }
+
+  @media (orientation: portrait) and (min-width: 37.5em) {
+    .journey--m {
+      --um: min(calc(100vw / 390), calc(100dvh / 800));
+      --ut: min(var(--uw), calc(var(--um) * 1.3));
+    }
+  }
+
   .journey--m :is(h2, h3, p) {
     text-wrap: wrap;
   }
@@ -801,6 +818,142 @@
   .journey--m .j-vframe img {
     aspect-ratio: 2 / 3;
     object-fit: cover;
+  }
+
+  /* ---------- Tableta vertical ----------
+   * El texto y los espacios verticales siguen --um (crece con el alto, para que títulos y
+   * escenas quepan en la pantalla); la columna ya no es de 390 × --um al centro sino de todo el
+   * ancho, y los márgenes, anchos de fotos y desplazamientos horizontales siguen --uw (1px a 390
+   * de ancho), así la composición guarda las proporciones del teléfono sin franjas a los lados.
+   * Los títulos grandes siguen --ut. */
+  @media (orientation: portrait) and (min-width: 37.5em) {
+    .journey--m .j-panel,
+    .journey--m .j-panel[data-tone] {
+      max-inline-size: none;
+    }
+
+    .journey--m .j-mx {
+      inset-inline-start: calc(var(--mx) * var(--uw));
+    }
+
+    .journey--m .j-panel[id='historia'],
+    .journey--m .j-panel[id='integrantes'],
+    .journey--m .j-panel[data-tone='red'],
+    .journey--m .j-panel[id^='seccion-'],
+    .journey--m .j-panel[id^='seccion-']:has(.j-vtw) {
+      padding-inline: calc(18 * var(--uw));
+    }
+
+    .journey--m [id='historia'] .j-split {
+      font-size: calc(118 * var(--ut));
+    }
+
+    .journey--m [id='historia'] .j-split__row:nth-child(3) {
+      padding-inline-start: calc(118 * var(--ut));
+    }
+
+    .journey--m [id='historia'] .j-split__row:nth-child(4) {
+      padding-inline-start: calc(52 * var(--ut));
+    }
+
+    .journey--m [id='integrantes'] .j-split {
+      font-size: calc(100 * var(--ut));
+    }
+
+    .journey--m [id='integrantes'] .j-split__row:nth-child(3) {
+      padding-inline-start: calc(44 * var(--ut));
+    }
+
+    .journey--m [id='integrantes'] .j-split__row:nth-child(4) {
+      padding-inline-start: calc(92 * var(--ut));
+    }
+
+    .journey--m .j-rn {
+      font-size: calc(84 * var(--ut));
+    }
+
+    .journey--m .j-event {
+      padding-inline: calc(58 * var(--uw)) calc(18 * var(--uw));
+    }
+
+    .journey--m .j-event--discs {
+      grid-template-rows: auto auto auto calc(266 * var(--uw));
+    }
+
+    .journey--m .j-thr {
+      inset-inline-start: calc(10 * var(--uw));
+    }
+
+    .journey--m .j-mk {
+      inset-inline-start: calc(36 * var(--uw));
+    }
+
+    .journey--m .j-yr {
+      font-size: calc(68 * var(--ut));
+    }
+
+    .journey--m .j-yr--sm {
+      font-size: calc(50 * var(--ut));
+    }
+
+    .journey--m .j-pf--sm {
+      inline-size: calc(var(--mw, 128) * 1.4 * var(--uw));
+      margin-inline-end: calc(var(--mright, 0) * var(--uw));
+    }
+
+    .journey--m .j-badge {
+      inline-size: calc(118 * var(--uw));
+      margin: 0 calc(-6 * var(--uw)) calc(-34 * var(--uw)) 0;
+    }
+
+    .journey--m .j-vin {
+      inline-size: calc(var(--mw, 200) * var(--uw));
+      margin: calc((16 + var(--my, 0)) * var(--uw)) 0 0 calc(var(--mx, 0) * var(--uw));
+    }
+
+    .journey--m .j-index {
+      column-gap: calc(18 * var(--uw));
+    }
+
+    .journey--m .j-panel[data-tone='red'] .j-fig {
+      inline-size: calc(236 * var(--uw));
+    }
+
+    .journey--m .j-num--big {
+      inset-block-start: calc(156 * var(--uw));
+      inset-inline-end: calc(22 * var(--uw));
+      font-size: calc(96 * var(--ut));
+    }
+
+    .journey--m .j-dname {
+      font-size: calc(60 * var(--ut));
+    }
+
+    .journey--m .j-panel[id^='seccion-'] {
+      column-gap: calc(14 * var(--uw));
+    }
+
+    .journey--m .j-sname {
+      font-size: calc(40 * var(--ut));
+    }
+
+    .journey--m .j-panel:has(.j-word) {
+      grid-template-columns: calc(134 * var(--uw)) minmax(0, 1fr) calc(134 * var(--uw));
+      padding-inline: calc(8 * var(--uw));
+    }
+
+    .journey--m .j-vt:nth-child(2) {
+      font-size: calc(62 * var(--ut));
+    }
+
+    .journey--m .j-vt:nth-child(3) {
+      padding-inline-start: calc(150 * var(--ut));
+      font-size: calc(44 * var(--ut));
+    }
+
+    .journey--m .j-vt:nth-child(4) {
+      font-size: calc(104 * var(--ut));
+    }
   }
 
   /* Con JS las guirnaldas y la banda del pie son canvases bordados (`stitch/hem.js`). */

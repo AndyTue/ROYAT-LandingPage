@@ -441,6 +441,10 @@
       inset-block-start: 0;
       inset-inline-start: 0;
       z-index: 2;
+
+      /* Sin el margen negativo de la versión sin JS: en tableta corría la guirnalda ~38 px a la
+         izquierda y dejaba sin bordar la orilla derecha. */
+      margin: 0;
       display: block;
       filter: drop-shadow(0 calc(6 * var(--um)) calc(8 * var(--um)) rgb(6 12 30 / 45%));
     }
