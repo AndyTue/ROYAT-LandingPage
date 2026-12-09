@@ -88,3 +88,7 @@ reference-check/
 # --- Documentación de proceso (no necesaria para producción; se conserva en local) ---
 CHANGELOG.md
 .github/pull_request_template.md
+
+# --- Scripts de trabajo sueltos en la raíz (no los usa el sitio ni el build) ---
+# Solo la raíz: scripts/ y el resto del código sí se versionan.
+/_*.mjs

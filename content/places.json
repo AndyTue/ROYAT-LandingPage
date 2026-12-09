@@ -173,9 +173,9 @@
       "municipio": "Cacalchén",
       "label": "Cacalchén",
       "state": "Yucatán",
-      "presence": false,
+      "presence": true,
       "comisarias": [],
-      "colorFamily": -1,
+      "colorFamily": 2,
       "labelPos": [
         477,
         120
@@ -524,9 +524,9 @@
       "municipio": "Chocholá",
       "label": "Chocholá",
       "state": "Yucatán",
-      "presence": false,
+      "presence": true,
       "comisarias": [],
-      "colorFamily": -1,
+      "colorFamily": 3,
       "labelPos": [
         390.6,
         159
@@ -1853,9 +1853,11 @@
       "municipio": "Hecelchakán",
       "label": "Hecelchakán",
       "state": "Campeche",
-      "presence": false,
-      "comisarias": [],
-      "colorFamily": -1,
+      "presence": true,
+      "comisarias": [
+        "Pomuch"
+      ],
+      "colorFamily": 0,
       "labelPos": [
         346.9,
         254.7

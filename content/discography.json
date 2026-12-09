@@ -1,7 +1,21 @@
 {
-  "$comment": "10 lanzamientos. durationSec en segundos; guest = invitado en la pista. El reproductor del prototipo SIMULA la reproducción.",
+  "$comment": "11 lanzamientos. durationSec en segundos; guest = invitado en la pista. El reproductor del prototipo SIMULA la reproducción.",
   "artistSpotify": "https://open.spotify.com/artist/7p2sU1LyJUBYR4IirhtUem",
   "discs": [
+    {
+      "spotifyId": "3OxXp4kSeNQShP09Eb4gqJ",
+      "title": "Andrea Guadalupe",
+      "type": "Sencillo",
+      "year": 2026,
+      "color": "rgb(45,41,41)",
+      "cover": "assets-src/covers/andrea.webp",
+      "tracks": [
+        {
+          "title": "Andrea Guadalupe",
+          "durationSec": 270
+        }
+      ]
+    },
     {
       "spotifyId": "153Gq8QqOqAJEP3BtAie4M",
       "title": "La Fiesta de Yucatán",
